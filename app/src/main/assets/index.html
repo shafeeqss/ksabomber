@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ksa BOMBER</title>
+<style>
+  :root{
+    --bg:#05070b; --ink:#eaf1ff; --dim:#7d8aa5; --lime:#c9ff4a; --cyan:#4ae6ff;
+    --violet:#8f6bff; --glass:rgba(18,24,38,.55); --line:rgba(160,190,255,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink); overflow-x:hidden; overflow-y:auto;
+    font-family:"SF Mono",ui-monospace,"Roboto Mono",Menlo,monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  .orbs{position:fixed;inset:0;overflow:hidden;z-index:0}
+  .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:drift 14s ease-in-out infinite alternate}
+  .o1{width:260px;height:260px;background:#2b6bff;top:-90px;left:-70px}
+  .o2{width:230px;height:230px;background:#7a2bff;bottom:120px;right:-90px;animation-delay:-5s}
+  .o3{width:180px;height:180px;background:#0e7a5e;top:45%;left:35%;animation-delay:-9s}
+  @keyframes drift{to{transform:translate3d(24px,-30px,0) scale(1.15)}}
+  .grid{position:fixed;inset:0;z-index:0;opacity:.25;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:34px 34px;
+    mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 78%);
+  }
+  .scan{position:fixed;left:0;right:0;height:1px;z-index:1;top:0;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.7;animation:scan 6s linear infinite}
+  @keyframes scan{to{transform:translateY(100vh)}}
+  .app{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;
+    padding:calc(20px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+
+  header{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:9px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+  .brand b{font-size:15px;letter-spacing:.22em;font-weight:800}
+  .brand span{font-size:9px;color:var(--dim);letter-spacing:.18em;display:block;margin-top:2px}
+  .pill{font-size:9px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:5px 9px;letter-spacing:.1em}
+
+  .hero{margin-top:18px}
+  .hero h1{margin:0;font-size:38px;line-height:.92;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
+  .hero h1 em{font-style:normal;color:var(--lime)}
+  .hero p{margin:8px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:.06em;line-height:1.5}
+
+  .card{margin-top:16px;background:var(--glass);border:1px solid var(--line);border-radius:20px;
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:14px}
+  .lbl{font-size:9px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:9px}
+  .phone{display:flex;align-items:center;gap:10px}
+  .cc{font-size:13px;color:var(--dim);border-right:1px solid var(--line);padding-right:10px}
+  #num{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:800 21px "SF Mono",ui-monospace,monospace;letter-spacing:.09em}
+  #num::placeholder{color:#39435a}
+
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .cat{position:relative;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);
+    padding:10px 6px;text-align:center;cursor:pointer;transition:.18s}
+  .cat .ic{font-size:16px;line-height:1}
+  .cat .nm{font-size:9px;letter-spacing:.1em;color:var(--dim);margin-top:5px;display:block}
+  .cat .ct{position:absolute;top:5px;right:7px;font-size:8px;color:#4d5870}
+  .cat.on{border-color:var(--lime);background:rgba(201,255,74,.08);box-shadow:0 0 24px rgba(201,255,74,.12) inset}
+  .cat.on .nm{color:var(--lime)}
+
+  .tune{display:flex;gap:10px;margin-top:12px}
+  .tune>div{flex:1;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+  .tune b{font-size:15px;color:var(--lime)}
+  .tune small{font-size:8.5px;color:var(--dim);letter-spacing:.12em;display:block;margin-top:3px}
+  input[type=range]{width:100%;margin-top:9px;accent-color:var(--lime);height:3px}
+
+  .go{margin-top:auto;padding-top:14px}
+  #btn{width:100%;border:0;border-radius:18px;padding:17px;font:900 16px "SF Mono",ui-monospace,monospace;
+    letter-spacing:.2em;text-transform:uppercase;color:#07120a;background:linear-gradient(100deg,#c9ff4a,#7ef7a1 55%,#4ae6ff);
+    box-shadow:0 14px 44px rgba(150,255,110,.24);transition:.16s}
+  #btn.stop{background:linear-gradient(100deg,#ff5d7a,#ff914d);box-shadow:0 14px 44px rgba(255,110,130,.25);color:#1c0509}
+  #btn:active{transform:scale(.985)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .st{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+  .st .k{font-size:8px;letter-spacing:.14em;color:var(--dim)}
+  .st .v{font-size:19px;font-weight:900;margin-top:2px}
+  .st.s .v{color:var(--lime)} .st.f .v{color:#ff7a90}
+
+  .feed{margin-top:10px;height:88px;overflow:hidden;border:1px solid var(--line);border-radius:14px;
+    background:rgba(8,12,20,.6);padding:8px 10px;font-size:9.5px;color:#9fb0cc}
+  .feed div{padding:2.5px 0;border-bottom:1px dashed rgba(255,255,255,.04);display:flex;justify-content:space-between;gap:10px}
+  .feed div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .feed .ok{color:var(--lime)} .feed .bad{color:#ff7a90}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:8.5px;color:#4d5870;letter-spacing:.1em}
+  .foot a{color:#7d8aa5;text-decoration:none;border-bottom:1px dotted #3c465e}
+  .tune .inf{font-size:26px;color:var(--lime);opacity:.7;line-height:1}
+</style>
+</head>
+<body>
+<div class="orbs"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<div class="grid"></div><div class="scan"></div>
+
+<div class="app">
+  <header>
+    <div class="brand"><i class="dot"></i><div><b>ksa</b><span>BYTE SYSTEMS</span></div></div>
+    <div class="pill" id="nodeCount">-- NODES</div>
+  </header>
+
+  <div class="hero">
+    <h1>ksa<br><em>BOMBER</em></h1>
+    <p>Multi-vector OTP swarm. Live nodes, asli<br>network se — jab tak STOP na dabao, chalta rahega.</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Target number</div>
+    <div class="phone"><span class="cc">+91</span>
+      <input id="num" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit number">
+    </div>
+    <div class="lbl" style="margin-top:14px">Vector</div>
+    <div class="cats" id="cats">
+      <div class="cat on" data-c="sms"><div class="ic">✦</div><span class="nm">SMS</span><span class="ct" data-n="sms"></span></div>
+      <div class="cat" data-c="call"><div class="ic">☏</div><span class="nm">CALL</span><span class="ct" data-n="call"></span></div>
+      <div class="cat" data-c="mix"><div class="ic">⚡</div><span class="nm">MIX</span><span class="ct" data-n="mix"></span></div>
+      <div class="cat" data-c="wa"><div class="ic">◈</div><span class="nm">WA</span><span class="ct" data-n="wa"></span></div>
+    </div>
+  </div>
+
+  <div class="tune">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><b id="speedV">300ms</b><small>FIRE GAP · CONTINUOUS</small></div>
+      <span class="inf">&#8734;</span>
+    </div>
+    <input id="speed" type="range" min="80" max="1500" step="20" value="300" dir="rtl" style="margin-top:12px">
+  </div>
+
+  <div class="stats">
+    <div class="st"><div class="k">SENT</div><div class="v" id="sSent">0</div></div>
+    <div class="st s"><div class="k">HIT</div><div class="v" id="sOk">0</div></div>
+    <div class="st f"><div class="k">MISS</div><div class="v" id="sFail">0</div></div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <div class="foot">
+    <span id="state">IDLE · READY</span>
+    <a href="#" id="batt">battery exempt</a>
+  </div>
+
+  <div class="go"><button id="btn">Start bomb</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cat='sms', eps=[], running=false;
+const feed=$('feed');
+
+function log(name,ok){
+  const d=document.createElement('div');
+  d.innerHTML='<span>'+name+'</span><span class="'+(ok?'ok':'bad')+'">'+(ok?'HIT':'MISS')+'</span>';
+  feed.prepend(d);
+  while(feed.children.length>6) feed.lastChild.remove();
+}
+
+window.NB={
+  onStat(s,o,f){
+    $('sSent').textContent=s;
+    $('sOk').textContent=o;
+    $('sFail').textContent=f;
+  },
+  onHit(n,ok){ log(n,ok); },
+  onDone(o,f,t){
+    running=false;
+    $('btn').classList.remove('stop');
+    $('btn').textContent='Start bomb';
+    $('state').textContent='STOPPED · '+o+' HIT / '+f+' MISS';
+    NBAndroid.vibrate(60);
+  }
+};
+
+$('cats').onclick=e=>{
+  const c=e.target.closest('.cat');
+  if(!c||running) return;
+  [...document.querySelectorAll('.cat')].forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');
+  cat=c.dataset.c;
+};
+
+$('speed').oninput=e=>{
+  $('speedV').textContent=e.target.value+'ms';
+};
+
+$('batt').onclick=e=>{
+  e.preventDefault();
+  NBAndroid.battery();
+};
+
+$('num').oninput=e=>{
+  e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);
+};
+
+$('btn').onclick=()=>{
+  if(running){
+    NBAndroid.stop();
+    running=false;
+    $('btn').classList.remove('stop');
+    $('btn').textContent='Start bomb';
+    $('state').textContent='STOPPING…';
+    return;
+  }
+
+  const p=$('num').value;
+
+  if(p.length!==10){
+    NBAndroid.toast('10 digit number daalo');
+    NBAndroid.vibrate(35);
+    return;
+  }
+
+  const d=+$('speed').value;
+
+  if(!NBAndroid.start(p,cat,d)){
+    NBAndroid.toast('Nodes load nahi hue');
+    return;
+  }
+
+  running=true;
+  $('btn').classList.add('stop');
+  $('btn').textContent='Stop';
+  $('state').textContent='LIVE · '+cat.toUpperCase()+' SWARM';
+  feed.innerHTML='';
+  $('sSent').textContent=0;
+  $('sOk').textContent=0;
+  $('sFail').textContent=0;
+  NBAndroid.vibrate(45);
+};
+
+(async()=>{
+  try{
+    eps=JSON.parse(NBAndroid.endpoints());
+  }catch(e){
+    eps=[];
+  }
+
+  const n=c=>eps.filter(x=>x.cat===c).length;
+  $('nodeCount').textContent=eps.length+' NODES';
+
+  document.querySelectorAll('[data-n]').forEach(el=>{
+    const c=el.dataset.n;
+    el.textContent=c==='mix'?eps.length:n(c);
+  });
+})();
+</script>
+</body>
+</html>
