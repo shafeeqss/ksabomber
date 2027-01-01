@@ -24,11 +24,11 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Build release APK
-        run: gradle assembleRelease --no-daemon
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ksa-bomber-release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: ksa-bomber-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
